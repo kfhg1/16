@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>الصفحة الرئيسية - منصة ذكرني</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; background: #f7fdf9; margin: 0; padding: 0; }
+    header { background: #006c35; color: white; padding: 15px 20px; text-align: center; }
+    header h1 { margin: 0; font-size: 2rem; }
+
+    nav { display: flex; justify-content: center; gap: 20px; padding: 10px; background: #e6f4ec; }
+    nav a {
+      text-decoration: none; color: #006c35; font-weight: bold; padding: 8px 16px;
+      border: 2px solid #006c35; border-radius: 6px;
+    }
+    nav a:hover { background: #006c35; color: white; }
+
+    .content { padding: 30px; text-align: center; }
+    .content h2 { color: #004d24; margin-bottom: 10px; }
+    .content p { font-size: 1.1rem; }
+
+    #surveyPrompt {
+      background: #fff3cd;
+      border: 1px solid #ffeeba;
+      padding: 20px;
+      margin: 20px auto;
+      border-radius: 10px;
+      max-width: 600px;
+      display: none;
+    }
+
+    #surveyPrompt textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    #surveyPrompt button {
+      margin-top: 10px;
+      margin-left: 10px;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-send { background: #006c35; color: white; }
+    .btn-decline { background: #ccc; color: black; }
+  </style>
+</head>
+<body onload="checkSurvey()">
+  <header>
+    <h1>منصة ذكرني</h1>
+  </header>
+
+  <nav>
+    <a href="assistant.html">المساعد الذكي</a>
+    <a href="review.html">جدول المراجعة</a>
+    <a href="community.html">المجتمع التعليمي</a>
+  </nav>
+
+  <div class="content">
+    <h2>مرحبًا بك في منصة ذكرني!</h2>
+    <p>ابدأ رحلتك الدراسية معنا وساعدنا في تحسين تجربتك.</p>
+  </div>
+
+  <div id="surveyPrompt">
+    <p>📝 شاركنا رأيك في تجربتك الأخيرة على المنصة:</p>
+    <label>القسم:</label>
+    <select id="sectionSelect">
+      <option value="المساعد الذكي">المساعد الذكي</option>
+      <option value="جدول المراجعة">جدول المراجعة</option>
+      <option value="المجتمع التعليمي">المجتمع التعليمي</option>
+    </select>
+    <br>
+    <label>التقييم:</label>
+    <select id="ratingSelect">
+      <option value="5">5 - ممتاز</option>
+      <option value="4">4 - جيد جدًا</option>
+      <option value="3">3 - جيد</option>
+      <option value="2">2 - مقبول</option>
+      <option value="1">1 - ضعيف</option>
+    </select>
+    <br>
+    <textarea id="suggestionInput" placeholder="✍️ اكتب اقتراحك أو ملاحظتك (اختياري)"></textarea>
+    <br>
+    <button class="btn-send" onclick="submitSurvey()">إرسال</button>
+    <button class="btn-decline" onclick="declineSurvey()">لا أرغب بالمشاركة</button>
+  </div>
+
+  <script>
+    function checkSurvey() {
+      const fromPage = sessionStorage.getItem("lastPage");
+      const surveySent = sessionStorage.getItem("surveySent");
+      if (fromPage && !surveySent) {
+        document.getElementById("surveyPrompt").style.display = "block";
+      }
+    }
+
+    function submitSurvey() {
+      const rating = document.getElementById("ratingSelect").value;
+      const section = document.getElementById("sectionSelect").value;
+      const suggestions = document.getElementById("suggestionInput").value;
+      const timestamp = new Date().toISOString();
+
+      const entry = { rating, section, suggestions, timestamp };
+      const surveys = JSON.parse(localStorage.getItem("surveys") || "[]");
+      surveys.push(entry);
+      localStorage.setItem("surveys", JSON.stringify(surveys));
+
+      sessionStorage.setItem("surveySent", "true");
+      document.getElementById("surveyPrompt").style.display = "none";
+      window.location.href = "survey-results.html";
+    }
+
+    function declineSurvey() {
+      sessionStorage.setItem("surveySent", "true");
+      document.getElementById("surveyPrompt").style.display = "none";
+    }
+  </script>
+</body>
+</html>
